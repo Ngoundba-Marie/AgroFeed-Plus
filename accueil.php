@@ -123,13 +123,13 @@
     <div class="col-md-4">
       <div class="card product-card shadow">
         <img src="images/chicken-feed.webp" class="card-img-top" alt="Produit 1">
-        <div class="card-body">
+        <div class="card-body"> 
           <h5 class="card-title">Aliment poules</h5>
           <p class="card-text">Pour poules pondeuses et poulets de chair, nutritif et équilibré.</p>
         </div>
       </div>
     </div>
-    <div class="col-md-4">
+    <div class="col-md- 4">
       <div class="card product-card shadow">
         <img src="images/0503350_image_001_0b0997c48dfc1ca457f40aa.webp" class="card-img-top" alt="Produit 2">
         <div class="card-body">
