@@ -1,94 +1,231 @@
+<?php
+session_start();
+$connected = isset($_SESSION['user_id']);
+$just_connected = isset($_SESSION['just_connected']);
+
+
+include "./include/navbar_global.php";
+?>
+
+
 <!DOCTYPE html>
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Provenderie Store</title>
-<link rel="icon" href="images/8cabdeb4-36bc-4e18-a1aa-64eb96bfdfc3.png" type="image/x-icon">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AgroFeed Plus</title>
 <link href="bootstrap-5.0.2-dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-  body {
-    background: linear-gradient(rgba(255, 255, 255, 0.21), rgba(255,255,255,0.7)),
-                url('images/1302e4dc-38b6-4be7-8559-ca020a2a13ba.png') no-repeat center center fixed;
-    background-size: cover;
-    font-family: 'Arial', sans-serif;
-    margin: 0;
-    color: #111;
-  }
+/* ===== Global ===== */
+body {
+    font-family: 'Montserrat', sans-serif;
+    background-color: #f6f9f7;
+    color: #222;
+    padding-top: 90px; /* navbar */
+}
+/* Centrer les éléments de la navbar */
+.navbar-nav {
+  margin: 0 auto;      /* Centre horizontalement la liste */
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;  /* Centrer les liens */
+  align-items: center;
+}
+.nav-item {
+  margin: 0 10px; /* Espace entre les liens */
+}
+a { text-decoration: none; }
+h2.section-title { color: #198754; }
 
-  /* Navbar */
-  .navbar-brand img { height: 50px; width: auto; margin-right: 10px; }
-  .btn-warning, .btn-primary { font-weight: 500; transition: transform 0.2s; }
-  .btn-warning:hover, .btn-primary:hover { transform: scale(1.05); }
+/* ===== Navbar ===== */
+.navbar {
+    backdrop-filter: blur(12px);
+    background-color: rgba(25,135,84,0.95) !important;
+}
+.navbar-brand { font-weight: 700; font-size: 1.5rem; }
 
-  /* Hero */
-  .hero { padding: 80px 0; text-align: center; }
-  .hero h1 { font-weight: 700; font-size: 2.5rem; }
-  .hero p { font-size: 1.25rem; margin-top: 20px; }
-  .hero .btn-hero { margin-top: 20px; }
+/* ===== Hero ===== */
+.hero {
+    padding: 120px 20px;
+    background: linear-gradient(135deg, #28a745, #198754);
+    color: #fff;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+}
+.hero h1 {
+    font-weight: 700;
+    font-size: 3.5rem;
+    margin-bottom: 20px;
+}
+.hero p { font-size: 1.25rem; margin-bottom: 35px; line-height: 1.6; }
+.hero a.btn { font-size: 1.2rem; padding: 14px 30px; font-weight: 600; }
 
-  /* Carousel */
-  .carousel-inner img { border-radius: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.3); }
+/* ===== Carousel ===== */
+.carousel-inner img {
+    border-radius: 20px;
+    max-height: 450px;
+    object-fit: cover;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.25);
+}
+.carousel-control-prev-icon,
+.carousel-control-next-icon {
+    background-color: rgba(0,0,0,0.5);
+    border-radius: 50%;
+}
 
-  /* Section title */
-  .section-title { margin: 40px 0 20px; font-weight: 600; text-align: center; }
+/* ===== About / Sections ===== */
+.section-title {
+    font-weight: 700;
+    margin: 60px 0 40px;
+    text-align: center;
+}
+.card {
+    border: none;
+    border-radius: 20px;
+    overflow: hidden;
+    transition: all 0.35s ease;
+}
+.card:hover {
+    transform: translateY(-10px);
+    box-shadow: 0 15px 30px rgba(0,0,0,0.25);
+}
+.card img { height: 220px; object-fit: cover; }
+.about-img {
+    border-radius: 20px;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+    transition: transform 0.3s ease;
+}
+.about-img:hover { transform: scale(1.05); }
 
-  /* Product cards */
-  .card { border-radius: 15px; transition: transform 0.3s, box-shadow 0.3s; }
-  .card:hover { transform: translateY(-5px); box-shadow: 0 8px 25px rgba(0,0,0,0.3); }
-  .card img { border-radius: 15px; height: 200px; object-fit: cover; }
+/* ===== Partners ===== */
+.partners {
+    background: #e9f5ee;
+    padding: 50px 0;
+}
+.partner-logos {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 60px;
+    overflow: hidden;
+    animation: scrollPartners 30s linear infinite;
+}
+.partner-logos img {
+    height: 60px;
+    filter: grayscale(40%);
+    transition: all 0.3s ease;
+}
+.partner-logos img:hover { filter: grayscale(0); transform: scale(1.15); }
+@keyframes scrollPartners {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+}
 
-  /* About section */
-  .about-img { border-radius: 15px; box-shadow: 0 6px 20px rgba(0,0,0,0.2); }
+/* ===== Footer ===== */
+footer {
+  background-color: #0d140eff;
+  color: #fff;
+  padding-top: 50px;
+  padding-bottom: 20px;
+}
+footer a {
+  text-decoration: none;
+  color: #ffc107;
+}
+footer a:hover {
+  text-decoration: underline;
+  color: #fd7e14;
+}
+footer h5 {
+  font-weight: 700;
+  margin-bottom: 20px;
+}
+footer p {
+  font-size: 0.875rem;
+}
+/* Footer logo */
+footer .footer-logo {
+    width: 60px;       /* Taille plus raisonnable */
+    height: auto;      /* Garde les proportions */
+    margin-right: 10px;
+}
 
-  /* Footer */
-  footer { padding: 20px 0; background: linear-gradient(to right, #155724, #28a745); color: white; text-align: center; }
+
+/* ===== Floating Buttons ===== */
+.float-btn {
+    position: fixed;
+    bottom: 20px;
+    z-index: 1000;
+    transition: all 0.3s ease;
+}
+.float-btn:hover { transform: scale(1.1); }
+.whatsapp-float { right: 20px; }
+.facebook-float { right: 100px; }
+.instagram-float { right: 180px; }
+
+/* ===== Responsive ===== */
+@media (max-width: 992px) {
+    .hero h1 { font-size: 2.5rem; }
+    .hero p { font-size: 1rem; }
+}
+/* Icônes flottantes des réseaux sociaux */
+.social-floating {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    z-index: 1000;
+}
+
+.social-floating a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 50px;
+    height: 50px;
+    background-color: #228719ff; /* couleur verte PROVENDERIE */
+    color: #fff;
+    border-radius: 50%;
+    text-decoration: none;
+    transition: all 0.3s;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+}
+
+.social-floating a:hover {
+    transform: translateY(-5px);
+    background-color: #14532d; /* version plus foncée au hover */
+}
 </style>
 </head>
 <body>
+     <!-- Icônes flottantes des réseaux sociaux -->
+<div class="social-floating">
+    <a href="https://www.facebook.com" target="_blank" title="Facebook"><i class="fab fa-facebook-f"></i></a>
+    <a href="https://www.instagram.com" target="_blank" title="Instagram"><i class="fab fa-instagram"></i></a>
+    <a href="https://wa.me/237689453491" target="_blank" title="WhatsApp"><i class="fab fa-whatsapp"></i></a>
+</div>
 
-<!-- Navbar -->
-<nav class="navbar navbar-expand-lg navbar-dark bg-success shadow-sm">
-  <div class="container">
-    <a class="navbar-brand fw-bold d-flex align-items-center" href="#">
-      <img src="images/file_000000000e287243aa57f163046b1f0d.png" alt="Logo Provenderie">
-      AgroFeed Plus
-    </a>
-    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
-      <span class="navbar-toggler-icon"></span>
-    </button>
-    <div class="collapse navbar-collapse" id="navbarNav">
-      <ul class="navbar-nav ms-auto align-items-center">
-        <li class="nav-item me-2"><a class="nav-link active" href="#">Accueil</a></li>
-        <li class="nav-item me-2"><a href="formulaire.php" class="btn btn-warning">Se connecter</a></li>
-        <li class="nav-item me-2"><a href="inscription.php" class="btn btn-warning">S`inscrire</a></li>
-      
-      </ul>
-    </div>
-  </div>
-</nav>
-
-<!-- Hero Section -->
+<!-- Hero -->
 <section class="hero">
   <div class="container">
-    <h1>Bienvenue sur AgroFeed Plus </h1>
-    <p class="lead mt-3">Votre boutique proche de vous pour les meilleurs produits pour animaux</p>
-    <a href="#products" class="btn btn-success btn-hero">Voir nos produits</a>
+    <h1>Bienvenue chez AgroFeed Plus</h1>
+    <p>Votre boutique de confiance pour des produits animaux de qualité. Nourrissez vos animaux avec le meilleur, pour leur santé et bien-être.</p>
+    <a href="#products" class="btn btn-light text-success">Voir nos produits</a>
   </div>
 </section>
 
 <!-- Carousel -->
 <div id="carouselExampleIndicators" class="carousel slide container mt-5" data-bs-ride="carousel">
-  <div class="carousel-indicators">
-    <button type="button" data-bs-target="#carouselExampleIndicators" data-bs-slide-to="0" class="active"></button>
-    <button type="button" data-bs-target="#carouselExampleIndicators" data-bs-slide-to="1"></button>
-  </div>
   <div class="carousel-inner rounded shadow">
     <div class="carousel-item active">
-      <img src="images/Feed_20in_20feeder.webp" class="d-block w-100" alt="Aliments pour poules">
+      <img src="images/Feed_20in_20feeder.webp" class="d-block w-100" alt="Feed">
     </div>
     <div class="carousel-item">
-      <img src="2.jpg" class="d-block w-100" alt="Produits pour animaux">
+      <img src="2.jpg" class="d-block w-100" alt="Animal Products">
     </div>
   </div>
   <button class="carousel-control-prev" type="button" data-bs-target="#carouselExampleIndicators" data-bs-slide="prev">
@@ -99,80 +236,117 @@
   </button>
 </div>
 
-<!-- About Section -->
+<!-- About -->
 <section class="container mt-5">
-  <div class="row align-items-center">
+  <div class="row align-items-center mb-5">
     <div class="col-lg-6">
       <h2 class="section-title">Pourquoi nous choisir ?</h2>
-      <p>
-        Nous proposons les meilleurs aliments pour toutes sortes d'animaux : lapins, poules, vaches, porcs...
-        Tous nos produits sont issus de la société BELGOCAM pour garantir santé et qualité.
-        Offrez à vos animaux une croissance saine et durable ! 🐔🐮🐇🦃
-      </p>
+      <p>Nous offrons une gamme complète d’aliments pour animaux : poules, lapins, vaches, porcs et plus. Nos produits sont sélectionnés avec soin pour garantir qualité, sécurité et nutrition optimale. Nos partenaires, tels que BELGOCAM, assurent un approvisionnement fiable et de qualité.</p>
     </div>
     <div class="col-lg-6">
-      <img src="2.jpg" class="img-fluid about-img" alt="Nos produits">
+      <img src="2.jpg" class="img-fluid about-img" alt="Pourquoi choisir">
+    </div>
+  </div>
+
+  <div class="row align-items-center mb-5 flex-lg-row-reverse">
+    <div class="col-lg-6">
+      <h2 class="section-title">Notre engagement qualité</h2>
+      <p>Tous nos produits sont testés pour garantir sécurité et performance nutritionnelle. Nous fournissons des aliments adaptés à chaque type d’animal pour une croissance saine et durable. Nos clients bénéficient ainsi d’un service fiable et d’une expertise reconnue dans le domaine.</p>
+    </div>
+    <div class="col-lg-6">
+      <img src="images/produit19.jpg" class="img-fluid about-img" alt="Qualité">
     </div>
   </div>
 </section>
 
-<!-- Products Section -->
+<!-- Products -->
 <section id="products" class="container mt-5">
   <h2 class="section-title">Nos Produits</h2>
   <div class="row g-4 mt-3">
     <div class="col-md-4">
-      <div class="card product-card shadow">
-        <img src="images/chicken-feed.webp" class="card-img-top" alt="Produit 1">
-        <div class="card-body"> 
-          <h5 class="card-title">Aliment poules</h5>
-          <p class="card-text">Pour poules pondeuses et poulets de chair, nutritif et équilibré.</p>
-        </div>
-      </div>
-    </div>
-    <div class="col-md- 4">
-      <div class="card product-card shadow">
-        <img src="images/0503350_image_001_0b0997c48dfc1ca457f40aa.webp" class="card-img-top" alt="Produit 2">
+      <div class="card shadow">
+        <img src="images/produit19.jpg" class="card-img-top" alt="Poules">
         <div class="card-body">
-          <h5 class="card-title">Aliment lapins</h5>
-          <p class="card-text">Nutrition complète pour vos lapins pour une croissance optimale.</p>
+          <h5>Aliment poules</h5>
+          <p>Pour poules pondeuses et poulets de chair, nutritif et équilibré.</p>
         </div>
       </div>
     </div>
     <div class="col-md-4">
-      <div class="card product-card shadow">
-        <img src="images/446743.jpg" class="card-img-top" alt="Produit 3">
+      <div class="card shadow">
+        <img src="images/produit16.jpg" class="card-img-top" alt="Lapins">
         <div class="card-body">
-          <h5 class="card-title">Aliment bovins</h5>
-          <p class="card-text">Pour vaches et veaux, garantissant santé et productivité maximale.</p>
+          <h5>Aliment lapins</h5>
+          <p>Nutrition complète pour vos lapins pour une croissance optimale.</p>
         </div>
       </div>
     </div>
     <div class="col-md-4">
-      <div class="card product-card shadow">
-        <img src="images/675f466e-97f5-4ece-9b5d-0b3320ce27ef.png" class="card-img-top" alt="Produit 4">
+      <div class="card shadow">
+        <img src="images/446743.jpg" class="card-img-top" alt="Bovins">
         <div class="card-body">
-          <h5 class="card-title">Aliment porc</h5>
-          <p class="card-text">Pour porcs et porceaux, garantissant santé, croissance et productivité maximale.</p>
-        </div>
-      </div>
-    </div>
-    <div class="col-md-4">
-      <div class="card product-card shadow">
-        <img src="images/images.jpg" class="card-img-top" alt="Produit 5">
-        <div class="card-body">
-          <h5 class="card-title">Aliment pour chat</h5>
-          <p class="card-text">Pour chats et félins domestiques, favorisant une croissance saine et rapide.</p>
+          <h5>Aliment bovins</h5>
+          <p>Pour vaches et veaux, garantissant santé et productivité maximale.</p>
         </div>
       </div>
     </div>
   </div>
 </section>
 
-<!-- Footer -->
-<footer>
-  &copy; 2026 Provenderie Store | Tous droits réservés
-</footer>
+<!-- Partners -->
+<section class="partners mt-5">
+  <h2 class="section-title">Nos Partenaires</h2>
+  <div class="partner-logos">
+    <img src="images/" alt="MTN">
+    <img src="images/orange cameroun.png" alt="Orange">
+    <img src="images/DCCPng.png" alt="Devcode">
+    <img src="images/belgocam.jpg" alt="Belgocam">
+    <img src="images/LOGO_ISAMET_originale.png" alt="Isamet">
+    <!-- Repeat logos -->
+    <img src="images/Sans titre.png" alt="MTN">
+    <img src="images/orange cameroun.png" alt="Orange">
+    <img src="images/DCCPng.png" alt="Devcode">
+    <img src="images/belgocam.jpg" alt="Belgocam">
+    <img src="images/LOGO_ISAMET_originale.png" alt="Isamet">
+  </div>
+</section>
+
+
+<?php
+ include "./include/footer.php";
+?>
+
 
 <script src="bootstrap-5.0.2-dist/js/bootstrap.bundle.min.js"></script>
 </body>
+<?php if ($just_connected): ?>
+<!-- Modal -->
+<div class="modal fade" id="welcomeModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Bienvenue !</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+      </div>
+      <div class="modal-body">
+        Heureux de vous revoir ! 😊
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-success" data-bs-dismiss="modal">Fermer</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="bootstrap-5.0.2-dist/js/bootstrap.bundle.min.js"></script>
+<script>
+  var welcomeModal = new bootstrap.Modal(document.getElementById('welcomeModal'));
+  welcomeModal.show();
+</script>
+
+<?php
+// On supprime le flag pour ne plus afficher le modal à la prochaine visite
+unset($_SESSION['just_connected']);
+?>
+<?php endif; ?>
 </html>

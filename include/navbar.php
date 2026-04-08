@@ -35,6 +35,11 @@
     </a>
   </li>
   <li class="nav-item">
+    <a class="nav-link" href="../gestion/gestion_site.php">
+      <button class="btn btn-primary">gestion du site</button>
+    </a>
+  </li>
+  <li class="nav-item">
     <a class="nav-link" href="../vente/liste_vente.php">
       <button class="btn btn-light">vente</button>
     </a>

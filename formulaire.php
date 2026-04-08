@@ -4,27 +4,49 @@ session_start();
 
 $message = "";
 
+// Si formulaire soumis
 if (isset($_POST['connexion'])) {
-    $email = $_POST['email'] ?? '';
+
+    $email = trim($_POST['email'] ?? '');
     $mot_passe = $_POST['mot_passe'] ?? '';
 
-    if ($email && $mot_passe) {
+    if (!empty($email) && !empty($mot_passe)) {
+
+        // Récupérer l'utilisateur
         $sql = $pdo->prepare("SELECT * FROM utilisateur WHERE email = ?");
         $sql->execute([$email]);
-        $user = $sql->fetch();
+        $user = $sql->fetch(PDO::FETCH_ASSOC);
 
         if ($user) {
+
+            // Vérifier le mot de passe
             if (password_verify($mot_passe, $user['mot_passe'])) {
+
+                // ✅ STOCKAGE SESSION
                 $_SESSION['user_id'] = $user['id_utilisateur'];
                 $_SESSION['user_email'] = $user['email'];
-                header("Location: ./client/liste_client.php");
-                exit();
+                $_SESSION['role'] = $user['role']; // 🔥 IMPORTANT
+
+                // REDIRECTION SELON RÔLE
+                if ($user['role'] === 'admin') {
+                    // Admin → d'abord formulaire.php pour vérification ou login si besoin
+                    header("Location: https://provenderie/gestion/gestion_site.php");
+                    exit();
+                } else {
+                    // Client connecté → flag pour le modal
+                    $_SESSION['just_connected'] = true;
+                    header("Location: accueil.php");
+                    exit();
+                }
+
             } else {
                 $message = "❌ Mot de passe incorrect";
             }
+
         } else {
             $message = "❌ Email introuvable";
         }
+
     } else {
         $message = "❌ Veuillez remplir tous les champs";
     }

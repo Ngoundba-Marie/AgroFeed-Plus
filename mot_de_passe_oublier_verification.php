@@ -57,8 +57,9 @@ body{
             Valider
         </button>
 
+
          <!-- Compte à rebours sous le bouton -->
-        <div id="countdown">Code expire dans 02:00</div>
+        <div id="countdown">Code expire dans 04:30</div>
 
         <!-- Lien pour renvoyer le code -->
         <a href="#" id="renvoyer" class="renvoyer">🔄 Renvoyer le code</a>
