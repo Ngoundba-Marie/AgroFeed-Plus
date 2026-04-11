@@ -11,11 +11,11 @@ if (isset($_GET['action'], $_GET['id_commande']) && $_GET['action'] === 'delete'
     try {
         $pdo->beginTransaction();
 
-        $stmt1 = $pdo->prepare("DELETE FROM ligne_commande WHERE id_commande = ?");
-        $stmt1->execute([$id_commande]);
+        $pdo->prepare("DELETE FROM ligne_commande WHERE id_commande = ?")
+            ->execute([$id_commande]);
 
-        $stmt2 = $pdo->prepare("DELETE FROM commande WHERE id_commande = ?");
-        $stmt2->execute([$id_commande]);
+        $pdo->prepare("DELETE FROM commande WHERE id_commande = ?")
+            ->execute([$id_commande]);
 
         $pdo->commit();
 
@@ -37,11 +37,10 @@ if (isset($_GET['action'], $_GET['id_commande']) && $_GET['action'] === 'payer')
     try {
         $pdo->beginTransaction();
 
-        // 🔹 récupérer produits de la commande
         $stmt = $pdo->prepare("
             SELECT lc.id_produit, lc.quantite_produit, p.stock
             FROM ligne_commande lc
-            JOIN produit p ON lc.id_produit = p.id_produit
+            LEFT JOIN produit p ON lc.id_produit = p.id_produit
             WHERE lc.id_commande = ?
         ");
         $stmt->execute([$id_commande]);
@@ -51,14 +50,12 @@ if (isset($_GET['action'], $_GET['id_commande']) && $_GET['action'] === 'payer')
             throw new Exception("Commande vide !");
         }
 
-        // 🔹 vérifier le stock
         foreach ($produits as $p) {
-            if ($p['stock'] < $p['quantite_produit']) {
-                throw new Exception("Stock insuffisant pour le produit ID " . $p['id_produit']);
+            if (($p['stock'] ?? 0) < $p['quantite_produit']) {
+                throw new Exception("Stock insuffisant pour un produit !");
             }
         }
 
-        // 🔹 déstockage
         $update = $pdo->prepare("
             UPDATE produit 
             SET stock = stock - ? 
@@ -69,13 +66,11 @@ if (isset($_GET['action'], $_GET['id_commande']) && $_GET['action'] === 'payer')
             $update->execute([$p['quantite_produit'], $p['id_produit']]);
         }
 
-        // 🔹 mise à jour paiement
-        $stmt = $pdo->prepare("
+        $pdo->prepare("
             UPDATE commande 
             SET etat_paiement = 'payé' 
             WHERE id_commande = ?
-        ");
-        $stmt->execute([$id_commande]);
+        ")->execute([$id_commande]);
 
         $pdo->commit();
 
@@ -89,100 +84,117 @@ if (isset($_GET['action'], $_GET['id_commande']) && $_GET['action'] === 'payer')
 }
 ?>
 
-<div class="container col-10" style="margin-top:5%;">
-    <a class="btn btn-success mb-3" href="ajouter_commande.php">Ajouter commande</a>
+<div class="container col-11" style="margin-top:5%;">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h3 class="text-success fw-bold">Historique des Commandes</h3>
+        <a class="btn btn-success" href="ajouter_commande.php">
+            <i class="bi bi-plus-circle"></i> Ajouter une commande
+        </a>
+    </div>
 
-    <h3 class="text-center text-success">Liste des commandes</h3>
+    <div class="table-responsive shadow-sm rounded">
+        <table class="table table-hover align-middle border">
+            <thead class="table-dark">
+                <tr>
+                    <th>#</th>
+                    <th>Date</th>
+                    <th>Client</th>
+                    <th>WhatsApp</th>
+                    <th>Détails Produits</th>
+                    <th>Total</th>
+                    <th>Statut</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+            <?php
+            // MODIFICATION ICI : On fait la jointure sur 'utilisateur' pour avoir le nom
+            $stmt = $pdo->query("
+                SELECT 
+                    co.id_commande,
+                    co.date_commande,
+                    co.etat_paiement,
+                    co.numero_whatsapp,
+                    u.nom AS nom_client, 
 
-    <table class="table table-bordered mt-4">
-        <thead class="table-dark">
-            <tr>
-                <th>#</th>
-                <th>Date</th>
-                <th>Client</th>
-                <th>Produits</th>
-                <th>Quantités</th>
-                <th>Prix unitaire</th>
-                <th>Total</th>
-                <th>Paiement</th>
-                <th>Actions</th>
-            </tr>
-        </thead>
+                    GROUP_CONCAT(COALESCE(p.nom_produit,'Produit supprimé') SEPARATOR '<br>') AS produits,
+                    GROUP_CONCAT(lc.quantite_produit SEPARATOR '<br>') AS quantites,
+                    GROUP_CONCAT(lc.prix_unitaire SEPARATOR '<br>') AS prix_unitaires,
 
-        <tbody>
-        <?php
-        $stmt = $pdo->query("
-            SELECT 
-                co.id_commande, 
-                co.date_commande, 
-                co.etat_paiement, 
-                c.nom_client,
+                    SUM(lc.prix_total) AS total_commande
 
-                GROUP_CONCAT(p.nom_produit SEPARATOR '<br>') AS produits,
-                GROUP_CONCAT(lc.quantite_produit SEPARATOR '<br>') AS quantites,
-                GROUP_CONCAT(FORMAT(lc.prix_unitaire,0,'de_DE') SEPARATOR '<br>') AS prix_unitaires,
+                FROM commande co
+                LEFT JOIN utilisateur u ON co.id_client = u.id_utilisateur
+                LEFT JOIN ligne_commande lc ON co.id_commande = lc.id_commande
+                LEFT JOIN produit p ON lc.id_produit = p.id_produit
 
-                SUM(lc.prix_total) AS total_commande
+                GROUP BY co.id_commande
+                ORDER BY co.id_commande DESC
+            ");
 
-            FROM commande co
-            JOIN client c ON co.id_client = c.id_client
-            JOIN ligne_commande lc ON co.id_commande = lc.id_commande
-            JOIN produit p ON lc.id_produit = p.id_produit
-
-            GROUP BY co.id_commande
-            ORDER BY co.id_commande DESC
-        ");
-
-        if ($stmt->rowCount() > 0) {
             $i = 1;
-
             while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
-
+                $wa_number = preg_replace('/[^0-9]/','',$row['numero_whatsapp']);
+                
                 echo '<tr>
-                    <td>'.$i.'</td>
-                    <td>'.$row['date_commande'].'</td>
-                    <td>'.$row['nom_client'].'</td>
+                    <td><strong>'.$i.'</strong></td>
+                    <td>'.date('d/m/Y H:i', strtotime($row['date_commande'])).'</td>
+                    <td><span class="fw-bold text-uppercase">'.htmlspecialchars($row['nom_client'] ?? 'Inconnu').'</span></td>
+                    <td>';
 
-                    <td><ul><li>'.str_replace("<br>", "</li><li>", $row['produits']).'</li></ul></td>
-
-                    <td><ul><li>'.str_replace("<br>", "</li><li>", $row['quantites']).'</li></ul></td>
-
-                    <td><ul><li>'.str_replace("<br>", "</li><li>", $row['prix_unitaires']).' FCFA</li></ul></td>
-
-                    <td>'.number_format($row['total_commande'], 0, ',', ' ').' FCFA</td>
-                    <td>'.(
-                        $row['etat_paiement'] === 'payé'
-                        ? '<span class="badge bg-success">Payé</span>'
-                        : '<span class="badge bg-warning">Non payé</span>'
-                    ).'</td>
-
-                    <td>
-                        <a href="ajouter_commande.php?action=edit&id_commande='.$row['id_commande'].'" class="btn btn-success btn-sm">Modifier</a>
-
-                        <a href="liste_commande.php?action=delete&id_commande='.$row['id_commande'].'" 
-                           class="btn btn-danger btn-sm"
-                           onclick="return confirm(\'Supprimer cette commande ?\')">
-                           Supprimer
-                        </a>';
-
-                if ($row['etat_paiement'] !== 'payé') {
-                    echo ' 
-                        <a href="liste_commande.php?action=payer&id_commande='.$row['id_commande'].'" 
-                           class="btn btn-primary btn-sm"
-                           onclick="return confirm(\'Confirmer le paiement ?\')">
-                           Payer
-                        </a>';
+                if (!empty($row['numero_whatsapp'])) {
+                    echo '<a target="_blank" href="https://wa.me/'.$wa_number.'" class="btn btn-outline-success btn-sm">
+                            <i class="bi bi-whatsapp"></i> '.$row['numero_whatsapp'].'
+                          </a>';
+                } else {
+                    echo '<span class="text-muted small italic">Aucun</span>';
                 }
 
-                echo '</td></tr>';
+                echo '</td>
+                    <td>
+                        <div class="small">
+                            <table class="table table-sm table-borderless mb-0">
+                                <tr>
+                                    <td>'.str_replace("<br>", "</td></tr><tr><td>", $row['produits']).'</td>
+                                    <td class="text-end fw-bold">x '.str_replace("<br>", "</td></tr><tr><td class='text-end fw-bold'>x ", $row['quantites']).'</td>
+                                </tr>
+                            </table>
+                        </div>
+                    </td>
+                    <td class="fw-bold text-primary">'.number_format($row['total_commande'] ?? 0,0,","," ").' <small>FCFA</small></td>
+                    <td>'.(
+                        ($row['etat_paiement'] ?? '') === 'payé'
+                        ? '<span class="badge bg-success">Payé</span>'
+                        : '<span class="badge bg-warning text-dark">En attente</span>'
+                    ).'</td>
+                    <td>
+                        <div class="btn-group">
+                            <a href="ajouter_commande.php?action=edit&id_commande='.$row['id_commande'].'" class="btn btn-sm btn-outline-secondary" title="Modifier">
+                                <i class="bi bi-pencil"></i>
+                            </a>
+                            <a href="liste_commande.php?action=delete&id_commande='.$row['id_commande'].'" class="btn btn-sm btn-outline-danger" onclick="return confirm(\'Supprimer définitivement cette commande ?\')" title="Supprimer">
+                                <i class="bi bi-trash"></i>
+                            </a>';
 
+                if (($row['etat_paiement'] ?? '') !== 'payé') {
+                    echo '<a href="liste_commande.php?action=payer&id_commande='.$row['id_commande'].'" class="btn btn-sm btn-primary" onclick="return confirm(\'Confirmer le paiement et déduire du stock ?\')">
+                            Payer
+                          </a>';
+                }
+
+                echo '</div>
+                    </td>
+                </tr>';
                 $i++;
             }
-
-        } else {
-            echo '<tr><td colspan="9" class="text-center">Aucune commande</td></tr>';
-        }
-        ?>
-        </tbody>
-    </table>
+            ?>
+            </tbody>
+        </table>
+    </div>
 </div>
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+
+<script src="bootstrap-5.0.2-dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

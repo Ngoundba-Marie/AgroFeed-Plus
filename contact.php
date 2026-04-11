@@ -183,7 +183,7 @@ iframe {
                 </a>
 
                 <a href="tel:+237693443135" class="info-card">
-                    📞 Téléphone : +237 693443135 / 683921658
+                    📞 Téléphone : +237 693443135
                 </a>
 
                 <div class="info-card">
